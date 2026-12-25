@@ -1,0 +1,79 @@
+CREATE TABLE kv (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created INTEGER NOT NULL,
+  status INTEGER NOT NULL DEFAULT 0,
+  name TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL,
+  car TEXT NOT NULL,
+  extras TEXT NOT NULL DEFAULT '[]',
+  address TEXT NOT NULL DEFAULT '',
+  district TEXT NOT NULL DEFAULT '',
+  day TEXT NOT NULL,
+  hour TEXT NOT NULL,
+  minutes INTEGER NOT NULL,
+  sum INTEGER NOT NULL,
+  source TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  notified INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX orders_day ON orders (day, status);
+CREATE INDEX orders_phone ON orders (phone);
+
+CREATE TABLE clients (
+  phone TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  allowed INTEGER NOT NULL DEFAULT 0,
+  reminded INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE photos (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  data BLOB NOT NULL,
+  created INTEGER NOT NULL
+);
+
+CREATE TABLE works (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  pos INTEGER NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  deleted INTEGER NOT NULL DEFAULT 0,
+  before_id TEXT NOT NULL,
+  after_id TEXT NOT NULL
+);
+
+CREATE TABLE reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  text TEXT NOT NULL,
+  source TEXT NOT NULL,
+  car TEXT NOT NULL DEFAULT '',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  deleted INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY,
+  expires INTEGER NOT NULL
+);
+
+CREATE TABLE limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
+
+CREATE TABLE clicks (
+  day TEXT NOT NULL,
+  source TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  count INTEGER NOT NULL,
+  PRIMARY KEY (day, source, kind)
+);

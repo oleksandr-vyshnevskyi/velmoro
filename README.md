@@ -1,0 +1,81 @@
+# Velmoro Clean
+
+Booking website and owner panel for a mobile car interior cleaning business in Warsaw. The client picks a car and extras, sees the price build up as a receipt, and books a free hour in about a minute. The owner gets the order in Telegram and runs everything from his phone.
+
+[Live site](https://velmoro-clean.velmoro.workers.dev)
+
+![Home page](docs/site.webp)
+
+## What it does
+
+**Site, in Polish**
+
+- Price calculator shown as a receipt that prints new lines as options are added
+- Only hours that are really free: working days, Polish public holidays, days off, travel time between jobs and the length of the job are all taken into account
+- Before and after photos with a draggable divider that also works with touch and keyboard
+- Server-rendered page with structured data, sitemap and social preview
+
+![Price and booking](docs/order.webp)
+
+**Owner panel, in Ukrainian**
+
+- Orders, client list, prices, schedule, photos, reviews and questions, with undo after a change
+- Warning when a new job overlaps with another one
+- Shows which ads bring orders
+- Works on a phone and on a desktop
+
+![Owner panel](docs/panel.webp)
+
+**Telegram bot**
+
+- New orders, the plan for tomorrow, reminders about past clients who agreed to them
+- One-time code for signing in to the panel
+
+## Stack
+
+React 19, TypeScript, Vite, Hono, Cloudflare Workers, D1 (SQLite). No UI library and no paid services, the whole project fits in the free Cloudflare plan.
+
+## Decisions worth a look
+
+- **No double bookings.** The free hour is checked inside the same SQL statement that saves the order, so two clients pressing the button at once cannot get the same hour. See `src/worker/index.tsx`.
+- **Workers instead of Next.js.** The free plan gives 10 ms of CPU per request, so the page is rendered once, stored in D1, and rendered again only when its content or the date changes. See `src/worker/page.tsx`.
+- **Sign-in without a password.** The code is tied to the browser that asked for it, has 5 attempts and expires in 10 minutes.
+- **One set of rules.** Prices, free hours and holidays live in `src/shared` and are used by the site, the panel and the server.
+
+## Run locally
+
+Node.js 22 or newer.
+
+```
+git clone <repository url>
+cd <folder>
+npm install
+cp wrangler.example.jsonc wrangler.jsonc
+cp .dev.vars.example .dev.vars
+npm run dev
+```
+
+- Site: http://localhost:5173
+- Panel: http://localhost:5173/panel, the key is `OWNER_KEY` from `.dev.vars`
+- Sample photos, reviews and orders: `npm run demo` in a second terminal while the site is running
+
+## Deploy
+
+1. `npx wrangler d1 create velmoro` and put the `database_id` into `wrangler.jsonc`
+2. `npm run deploy`
+3. `npx wrangler secret put OWNER_KEY` and `npx wrangler secret put TELEGRAM_TOKEN`
+
+## Structure
+
+```
+src/site      public site
+src/panel     owner panel
+src/worker    API, sign-in, Telegram, page rendering
+src/shared    prices, free hours, holidays, types
+migrations    database schema
+scripts       sample data for local use
+```
+
+Stock photos: Unsplash.
+
+Made by [Oleksandr Vyshnevskyi](https://vyshnevsky.com)

@@ -1,0 +1,15 @@
+import { cloudflare } from '@cloudflare/vite-plugin'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react(), cloudflare()],
+  environments: {
+    client: {
+      build: {
+        rollupOptions: { input: ['index.html', 'panel.html'] },
+      },
+    },
+  },
+  define: { __BUILD__: JSON.stringify(Date.now().toString(36)) },
+})
