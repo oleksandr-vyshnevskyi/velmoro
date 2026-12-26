@@ -2,6 +2,14 @@
 
 Booking website and owner panel for a mobile car interior cleaning business in Warsaw. The client picks a car and extras, sees the price build up as a receipt, and books a free hour in about a minute. The owner gets the order in Telegram and runs everything from his phone.
 
+![React 19](https://img.shields.io/badge/React_19-12343A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-12343A?style=flat-square&logo=typescript&logoColor=5AA2EE)
+![Vite](https://img.shields.io/badge/Vite-12343A?style=flat-square&logo=vite&logoColor=A259FF)
+![Hono](https://img.shields.io/badge/Hono-12343A?style=flat-square&logo=hono&logoColor=E36002)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-12343A?style=flat-square&logo=cloudflareworkers&logoColor=F38020)
+![D1 (SQLite)](https://img.shields.io/badge/D1_%28SQLite%29-12343A?style=flat-square&logo=sqlite&logoColor=5FD0CC)
+![Telegram bot](https://img.shields.io/badge/Telegram_bot-12343A?style=flat-square&logo=telegram&logoColor=26A5E4)
+
 [Live site](https://velmoro-clean.velmoro.workers.dev)
 
 ![Home page](docs/site.webp)
