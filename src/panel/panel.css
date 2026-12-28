@@ -479,28 +479,49 @@ textarea.in {
 }
 
 .check input,
-.checks input {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  accent-color: #1e2225;
+.picks {
+  border-top: 1px solid #c9cdce;
 }
 
-.checks {
-  margin-top: 8px;
-}
-
-.checks label {
+.picks > div {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  cursor: pointer;
+  gap: 8px;
+  min-height: 56px;
+  border-bottom: 1px solid #c9cdce;
+  line-height: 1.2;
 }
 
-.checks span {
+.picks .on span {
+  font-weight: 700;
+}
+
+.picks span {
   flex: 1;
+}
+
+.picks strong {
+  flex: none;
+  width: 22px;
+  text-align: center;
+}
+
+.picks button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #e4e6e6;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.picks button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .prices .head,
@@ -1001,7 +1022,7 @@ button,
 .in,
 .shot,
 .check,
-.checks label {
+.picks button {
   transition:
     background-color 0.15s,
     border-color 0.15s,
@@ -1042,7 +1063,7 @@ button,
   .tools button:not(:disabled):hover,
   .open:hover > .row > strong,
   .check:hover,
-  .checks label:hover,
+  .picks button:not(:disabled):hover,
   .back:hover,
   .work:hover {
     color: #007a83;

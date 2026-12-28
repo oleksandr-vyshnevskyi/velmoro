@@ -36,7 +36,7 @@ export const Lines = ({ lines }: { lines: Line[] }) => {
   ))
 }
 
-export const Sum = ({ sum, from }: { sum: number; from: boolean }) => {
+export const Sum = ({ sum }: { sum: number }) => {
   const [shown, setShown] = useState(sum)
   const last = useRef(sum)
 
@@ -59,5 +59,5 @@ export const Sum = ({ sum, from }: { sum: number; from: boolean }) => {
     return () => cancelAnimationFrame(frame)
   }, [sum])
 
-  return `${from ? 'od ' : ''}${shown} zł`
+  return `${shown} zł`
 }

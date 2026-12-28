@@ -1,9 +1,10 @@
-import { EXTRAS } from './catalog'
-import type { Busy, CarId, Contacts, Day, ExtraId, Off, Prices, Rest } from './types'
+import { carById, CARS, EXTRAS, ITEMS } from './catalog'
+import type { Busy, CarId, Contacts, Count, Day, Off, PriceId, Prices, Rest } from './types'
 
 export const GAP = 30
 export const LEAD = 60
 export const AHEAD = 60
+export const MAX = 5
 
 export const two = (n: number) => String(n).padStart(2, '0')
 export const toMin = (hour: string) => Number(hour.slice(0, 2)) * 60 + Number(hour.slice(3, 5))
@@ -42,14 +43,39 @@ export const showPhone = (phone: string) => {
   return d.length === 11 && d.startsWith('48') ? `+48 ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : '+' + d
 }
 
-export const quote = (prices: Prices, car: CarId, extras: ExtraId[]) => {
-  const picked = EXTRAS.filter((e) => extras.includes(e.id))
-  return {
-    sum: picked.reduce((n, e) => n + prices[e.id].price, prices[car].price),
-    minutes: picked.reduce((n, e) => n + prices[e.id].min, prices[car].min),
-    from: picked.some((e) => e.from),
-  }
+export const carsIn = (count: Count) => CARS.reduce((n, c) => n + (count[c.id] ?? 0), 0)
+
+export const tidy = (count: Count): Count => {
+  const clean: Count = {}
+  for (const { id } of CARS) clean[id] = Math.min(MAX, Math.max(0, Math.floor(Number(count[id]) || 0)))
+  const cars = carsIn(clean)
+  for (const e of EXTRAS) clean[e.id] = Math.min(e.inCar ? cars : MAX, Math.max(0, Math.floor(Number(count[e.id]) || 0)))
+  return clean
 }
+
+export const countOf = (list: unknown[]): Count => {
+  const count: Count = {}
+  for (const { id } of ITEMS) count[id] = list.filter((x) => x === id).length
+  return tidy(count)
+}
+
+export const picked = (count: Count) => ITEMS.flatMap((e) => (count[e.id] ? [{ ...e, n: count[e.id]! }] : []))
+
+export const listOf = (count: Count): { car: CarId | ''; extras: PriceId[] } => {
+  const all = picked(count).flatMap((e) => Array<PriceId>(e.n).fill(e.id))
+  return carsIn(count) ? { car: all[0] as CarId, extras: all.slice(1) } : { car: '', extras: all }
+}
+
+export const readItems = (b: { car?: unknown; extras?: unknown }) => {
+  if (b.car !== '' && !carById(String(b.car))) return null
+  const count = countOf([b.car, ...(Array.isArray(b.extras) ? b.extras.slice(0, 100) : [])])
+  return picked(count).length ? count : null
+}
+
+export const quote = (prices: Prices, count: Count) => ({
+  sum: picked(count).reduce((n, e) => n + prices[e.id].price * e.n, 0),
+  minutes: picked(count).reduce((n, e) => n + prices[e.id].min * e.n, 0),
+})
 
 const FIXED: Record<string, string> = {
   '01-01': 'newyear',

@@ -5,4 +5,5 @@ export type Env = {
   ASSETS: Fetcher
   OWNER_KEY: string
   TELEGRAM_TOKEN?: string
+  SITE?: string
 }

@@ -16,7 +16,7 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c')
 const head = (site: Site, origin: string) => {
   const low = Math.min(...CARS.map((c) => site.prices[c.id].price))
   const high = Math.max(...CARS.map((c) => site.prices[c.id].price))
-  const text = `Odkurzanie, czyszczenie plastików i mycie szyb od środka pod Twoim domem w całej Warszawie. Od ${low} zł, dojazd 0 zł. ${capital(hoursText(site.days))}.`
+  const text = `Odkurzanie, czyszczenie elementów plastikowych i mycie szyb od środka pod Twoim domem w całej Warszawie. Od ${low} zł, dojazd 0 zł. ${capital(hoursText(site.days))}.`
   const data = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',

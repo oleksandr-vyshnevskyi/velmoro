@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import { carById, extraById } from '../shared/catalog'
-import { addDays, digits, isDay, quote, validPhone, warsaw } from '../shared/logic'
+import { carById } from '../shared/catalog'
+import { addDays, digits, isDay, listOf, quote, readItems, validPhone, warsaw } from '../shared/logic'
 import type { CarId, Client, ExtraId, Order, PanelData, Review, Settings, Source } from '../shared/types'
 import { token } from './crypto'
 import { getSettings, readOrder, setKv, touchSite } from './db'
@@ -29,7 +29,7 @@ panel.get('/data', async (c) => {
   ])
   const list = orders.results.map(readOrder)
   const people = new Map<string, Client>()
-  for (const p of clients.results) people.set(p.phone, { phone: p.phone, name: p.name, allowed: !!p.allowed, reminded: p.reminded, car: 's', place: '', visits: [] })
+  for (const p of clients.results) people.set(p.phone, { phone: p.phone, name: p.name, allowed: !!p.allowed, reminded: p.reminded, car: '', place: '', visits: [] })
   for (const o of [...list].sort((a, b) => b.day.localeCompare(a.day))) {
     const p = people.get(o.phone)
     if (!p) continue
@@ -72,17 +72,17 @@ panel.get('/data', async (c) => {
 panel.post('/orders', async (c) => {
   const b = await c.req.json<Record<string, unknown>>()
   const phone = text(b.phone, 30)
-  const car = carById(String(b.car))
-  if (!validPhone(phone) || !car || !isDay(String(b.day)) || !isHour(b.hour)) return c.json({ error: 'bad' }, 400)
-  const extras = (Array.isArray(b.extras) ? b.extras : []).filter((e) => extraById(String(e))) as ExtraId[]
+  const count = readItems(b)
+  if (!validPhone(phone) || !count || !isDay(String(b.day)) || !isHour(b.hour)) return c.json({ error: 'bad' }, 400)
+  const { car, extras } = listOf(count)
   const { prices } = await getSettings(c.env.DB)
-  const q = quote(prices, car.id, extras)
+  const q = quote(prices, count)
   const name = text(b.name, 40)
   const id = digits(phone)
   const row = await c.env.DB.prepare(
     'INSERT INTO orders (created, status, name, phone, car, extras, address, day, hour, minutes, sum, source, notified) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING *',
   )
-    .bind(Date.now(), name, id, car.id, JSON.stringify(extras), text(b.address, 120), String(b.day), b.hour, q.minutes, q.sum, text(b.source, 30) || 'Дзвінок')
+    .bind(Date.now(), name, id, car, JSON.stringify(extras), text(b.address, 120), String(b.day), b.hour, q.minutes, q.sum, text(b.source, 30) || 'Дзвінок')
     .first()
   await c.env.DB.prepare("INSERT INTO clients (phone, name) VALUES (?1, ?2) ON CONFLICT (phone) DO UPDATE SET name = CASE WHEN ?2 != '' THEN ?2 ELSE name END").bind(id, name).run()
   return c.json(readOrder(row!))

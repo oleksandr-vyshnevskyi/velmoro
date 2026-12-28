@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { DISTRICTS } from '../shared/catalog'
+import { DISTRICTS, districtYes } from '../shared/catalog'
 import { addDays, digits, showPhone, telegramLink, whatsappLink } from '../shared/logic'
 import { dateText } from '../shared/polish'
 import type { Site } from '../shared/types'
 import { Faq } from './Faq'
 import { Footer } from './Footer'
 import { Hero } from './Hero'
+import { OrderBar } from './OrderBar'
 import { OrderSection } from './OrderSection'
-import { Sum } from './Receipt'
 import { Reviews } from './Reviews'
 import { click } from './track'
 import { useOrder } from './useOrder'
@@ -64,6 +64,9 @@ export const App = ({ site }: { site: Site }) => {
                 Policz cenę
               </a>
             </div>
+            <p role="status" className="area-yes">
+              {districtYes(order.form.district)}
+            </p>
           </div>
         </section>
         {site.faq.length > 0 && <Faq faq={site.faq} />}
@@ -76,15 +79,7 @@ export const App = ({ site }: { site: Site }) => {
         policy={policy}
         setPolicy={setPolicy}
       />
-      <div className="bar">
-        <span>
-          <Sum sum={order.sum} from={order.from} />
-        </span>
-        <a href={phone.href}>Zadzwoń</a>
-        <a className="bar-main" href="#cena">
-          Zamów
-        </a>
-      </div>
+      <OrderBar order={order} low={site.prices.s.price} phone={phone.href} />
     </>
   )
 }

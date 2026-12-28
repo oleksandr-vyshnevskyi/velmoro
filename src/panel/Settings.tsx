@@ -37,7 +37,7 @@ export const Prices = (ctx: Ctx) => {
   const set = (id: PriceId, part: { price?: number; min?: number }) => d.set({ ...d.value, [id]: { ...d.value[id], ...part } })
   const num = (v: number) => (Number.isNaN(v) ? '' : v)
   const bad = Object.values(d.value).some((p) => !(p.price >= 0) || !(p.min >= 0))
-  const group = (name: string, list: { id: PriceId; ua: string; from?: boolean }[]) => (
+  const group = (name: string, list: { id: PriceId; ua: string }[]) => (
     <section className="card prices">
       <div className="head">
         <h2>{name}</h2>
@@ -46,10 +46,7 @@ export const Prices = (ctx: Ctx) => {
       </div>
       {list.map((p) => (
         <div key={p.id}>
-          <span>
-            {p.ua}
-            {p.from && ', від'}
-          </span>
+          <span>{p.ua}</span>
           <input className="in" type="number" inputMode="numeric" min="0" aria-label={p.ua + ', ціна'} value={num(d.value[p.id].price)} onChange={(e) => set(p.id, { price: e.target.valueAsNumber })} />
           <input className="in" type="number" inputMode="numeric" min="0" aria-label={p.ua + ', хвилин'} value={num(d.value[p.id].min)} onChange={(e) => set(p.id, { min: e.target.valueAsNumber })} />
         </div>
@@ -59,7 +56,8 @@ export const Prices = (ctx: Ctx) => {
   return (
     <>
       {group('Розмір авто', CARS)}
-      {group('Доплати', EXTRAS)}
+      {group('Доплати до авто', EXTRAS.filter((e) => e.inCar))}
+      {group('Окремі послуги', EXTRAS.filter((e) => !e.inCar))}
       <Save show={d.dirty} disabled={bad} onReset={d.reset} onSave={() => void d.save()} />
     </>
   )

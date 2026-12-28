@@ -13,6 +13,8 @@ const join = (list: string[]) => (list.length < 2 ? list.join('') : list.slice(0
 
 export const dateText = (day: string) => Number(day.slice(8)) + ' ' + MONTH[Number(day.slice(5, 7)) - 1]
 export const dateLong = (day: string) => SHORT[weekday(day)] + ', ' + dateText(day)
+export const dayShort = (day: string) => SHORT[weekday(day)]
+export const dateShort = (day: string) => day.slice(8) + '.' + day.slice(5, 7)
 export const onDay = (day: string) => ON[weekday(day)]
 
 export const hoursText = (days: Day[]) => {
@@ -36,4 +38,4 @@ export const freeText = (days: Day[]) => {
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-export const durationText = (min: number) => Math.floor(min / 60) + ' h' + (min % 60 ? ` ${min % 60} min` : '')
+export const durationText = (min: number) => [min >= 60 && Math.floor(min / 60) + ' h', min % 60 && (min % 60) + ' min'].filter(Boolean).join(' ')

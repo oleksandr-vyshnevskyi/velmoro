@@ -2,9 +2,9 @@ import type { ExecutionContext } from '@cloudflare/workers-types'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
-import { carById, DISTRICTS, extraById } from '../shared/catalog'
-import { digits, freeHours, GAP, isDay, quote, toMin, validPhone, warsaw } from '../shared/logic'
-import type { ExtraId, OrderInput } from '../shared/types'
+import { DISTRICTS } from '../shared/catalog'
+import { digits, freeHours, GAP, isDay, listOf, quote, readItems, toMin, validPhone, warsaw } from '../shared/logic'
+import type { OrderInput } from '../shared/types'
 import { code, same, sha, token } from './crypto'
 import { allow, dropKv, getBusy, getKv, getSettings, readOrder, setKv } from './db'
 import type { Env } from './env'
@@ -45,9 +45,13 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url)
-  if (!import.meta.env.DEV && url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
-    url.protocol = 'https:'
-    return c.redirect(url.href, 301)
+  if (!import.meta.env.DEV && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+    const moved = !!c.env.SITE && url.hostname !== c.env.SITE && !url.pathname.startsWith('/api/')
+    if (moved || url.protocol === 'http:') {
+      if (moved) url.host = c.env.SITE!
+      url.protocol = 'https:'
+      return c.redirect(url.href, 301)
+    }
   }
   await next()
   if (!import.meta.env.DEV) {
@@ -105,14 +109,14 @@ app.post('/api/order', async (c) => {
   const b = await c.req.json<OrderInput>().catch(() => null)
   if (!b) return c.json({ error: 'bad' }, 400)
   if (b.site) return c.json({ ok: true })
-  const car = carById(String(b.car))
+  const count = readItems(b)
   const phone = text(b.phone, 30)
   const address = text(b.address, 120)
-  if (!car || !validPhone(phone) || !address || !isDay(String(b.day))) return c.json({ error: 'bad' }, 400)
-  const extras = [...new Set(Array.isArray(b.extras) ? b.extras : [])].filter((e) => extraById(String(e))) as ExtraId[]
+  if (!count || !validPhone(phone) || !address || !isDay(String(b.day))) return c.json({ error: 'bad' }, 400)
+  const { car, extras } = listOf(count)
   const now = warsaw()
   const settings = await getSettings(c.env.DB)
-  const q = quote(settings.prices, car.id, extras)
+  const q = quote(settings.prices, count)
   const free = freeHours({ ...settings, busy: await getBusy(c.env.DB, now.day), day: b.day, minutes: q.minutes, now })
   if (!free.includes(b.hour)) return c.json({ error: 'busy' }, 409)
   const start = toMin(b.hour)
@@ -122,11 +126,11 @@ app.post('/api/order', async (c) => {
   const open = await c.env.DB.prepare('SELECT count(*) AS n FROM orders WHERE phone = ? AND status = 0').bind(id).first<{ n: number }>()
   if ((open?.n ?? 0) >= 3) return c.json({ error: 'limit' }, 429)
   const row = await c.env.DB.prepare(
-    'INSERT INTO orders (created, name, phone, car, extras, address, district, day, hour, minutes, sum, source) ' +
-      'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12 WHERE NOT EXISTS (SELECT 1 FROM orders WHERE status IN (0, 1) AND day = ?8 ' +
+    'INSERT INTO orders (created, name, phone, car, extras, address, district, day, hour, minutes, sum, source, model, comment) ' +
+      'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?15, ?16 WHERE NOT EXISTS (SELECT 1 FROM orders WHERE status IN (0, 1) AND day = ?8 ' +
       'AND substr(hour, 1, 2) * 60 + substr(hour, 4, 2) < ?14 AND substr(hour, 1, 2) * 60 + substr(hour, 4, 2) + minutes > ?13) RETURNING *',
   )
-    .bind(Date.now(), name, id, car.id, JSON.stringify(extras), address, DISTRICTS.includes(b.district) ? b.district : '', b.day, b.hour, q.minutes, q.sum, text(b.source, 30) || 'Сайт', start - GAP, start + q.minutes + GAP)
+    .bind(Date.now(), name, id, car, JSON.stringify(extras), address, DISTRICTS.includes(b.district) ? b.district : '', b.day, b.hour, q.minutes, q.sum, text(b.source, 30) || 'Сайт', start - GAP, start + q.minutes + GAP, car ? text(b.model, 60) : '', text(b.comment, 300))
     .first()
   if (!row) return c.json({ error: 'busy' }, 409)
   await c.env.DB.prepare("INSERT INTO clients (phone, name) VALUES (?1, ?2) ON CONFLICT (phone) DO UPDATE SET name = CASE WHEN name = '' THEN ?2 ELSE name END").bind(id, name).run()

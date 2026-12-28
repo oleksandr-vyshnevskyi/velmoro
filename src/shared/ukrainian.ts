@@ -1,11 +1,22 @@
-import type { CarId, ExtraId } from './types'
-import { carById, extraById } from './catalog'
+import type { CarId, Order } from './types'
+import { carById } from './catalog'
+import { countOf, picked } from './logic'
 
 const MONTH = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 
 export const dateUa = (day: string) => Number(day.slice(8)) + ' ' + MONTH[Number(day.slice(5, 7)) - 1]
-export const carUa = (id: CarId) => carById(id)?.ua ?? id
-export const extrasUa = (list: ExtraId[]) => list.map((id) => extraById(id)?.ua ?? id).join(', ')
+export const carUa = (id: CarId | '') => carById(id)?.ua ?? id
+const itemsUa = (o: Pick<Order, 'car' | 'extras'>, cars: boolean) =>
+  picked(countOf([o.car, ...o.extras]))
+    .filter((e) => !!carById(e.id) === cars)
+    .map((e) => e.ua + (e.n > 1 ? ' × ' + e.n : ''))
+    .join(', ')
+export const carsUa = (o: Pick<Order, 'car' | 'extras'>) => itemsUa(o, true)
+export const extrasUa = (o: Pick<Order, 'car' | 'extras'>) => itemsUa(o, false)
+export const orderUa = (o: Pick<Order, 'car' | 'model' | 'extras'>) => {
+  const extras = extrasUa(o).toLowerCase()
+  return o.car ? [carsUa(o) + (o.model ? ` (${o.model})` : ''), extras].filter(Boolean).join(', ') : 'Без авто: ' + extras
+}
 export const durationUa = (min: number) => (min >= 60 ? Math.floor(min / 60) + ' год' : '') + (min % 60 ? (min >= 60 ? ' ' : '') + (min % 60) + ' хв' : '')
 
 export const plural = (n: number, one: string, few: string, many: string) => {
@@ -29,4 +40,4 @@ export const HOLIDAY: Record<string, string> = {
   corpus: 'Боже Тіло',
 }
 
-export const REMIND = 'Dzień dobry, tu Elno z Velmoro Clean. Minęło trochę czasu od sprzątania auta. Umówić kolejny termin?'
+export const REMIND = 'Dzień dobry, tu Elno z Velmoro Clean. Minęło trochę czasu od ostatniego sprzątania. Umówić kolejny termin?'

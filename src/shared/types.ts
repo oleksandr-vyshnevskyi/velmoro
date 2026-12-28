@@ -1,7 +1,8 @@
 export type CarId = 's' | 'm' | 'l' | 'xl'
-export type ExtraId = 'hair' | 'sand' | 'seat' | 'pram' | 'sofa' | 'bed'
+export type ExtraId = 'hair' | 'sand' | 'seat' | 'pram' | 'sofa' | 'corner' | 'bed' | 'double'
 export type PriceId = CarId | ExtraId
 
+export type Count = Partial<Record<PriceId, number>>
 export type Prices = Record<PriceId, { price: number; min: number }>
 export type Day = { on: boolean; a: string; b: string }
 export type Rest = { on: boolean; back: string }
@@ -38,6 +39,8 @@ export type OrderInput = {
   hour: string
   name: string
   phone: string
+  model: string
+  comment: string
   source: string
   site: string
 }
@@ -48,8 +51,8 @@ export type Order = {
   status: number
   name: string
   phone: string
-  car: CarId
-  extras: ExtraId[]
+  car: CarId | ''
+  extras: PriceId[]
   address: string
   district: string
   day: string
@@ -58,6 +61,8 @@ export type Order = {
   sum: number
   source: string
   note: string
+  model: string
+  comment: string
 }
 
 export type Client = {
@@ -65,7 +70,7 @@ export type Client = {
   name: string
   allowed: boolean
   reminded: number
-  car: CarId
+  car: CarId | ''
   place: string
   visits: { day: string; sum: number }[]
 }

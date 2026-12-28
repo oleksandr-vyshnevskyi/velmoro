@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { CARS, EXTRAS } from '../shared/catalog'
-import { closedDay, digits, GAP, quote, showPhone, toMin, two, validPhone, whatsappLink } from '../shared/logic'
-import type { CarId, ExtraId, Order } from '../shared/types'
-import { carUa, dateUa, durationUa, extrasUa, plural } from '../shared/ukrainian'
+import { ITEMS } from '../shared/catalog'
+import { carsIn, closedDay, digits, GAP, listOf, MAX, picked, quote, showPhone, tidy, toMin, two, validPhone, whatsappLink } from '../shared/logic'
+import type { Count, Order } from '../shared/types'
+import { carsUa, dateUa, durationUa, extrasUa, orderUa, plural } from '../shared/ukrainian'
 import { call } from './api'
 import type { Ctx } from './Panel'
 
@@ -68,10 +68,10 @@ export const Orders = ({ data, go }: Ctx) => {
                 <article key={o.id} className="card">
                   <button type="button" className="open" onClick={() => go('order', o.id)}>
                     <span className="row">
-                      <strong>{carUa(o.car)}</strong>
+                      <strong>{carsUa(o) || 'Без авто'}</strong>
                       <span className="big">{o.sum} zł</span>
                     </span>
-                    <span>{extrasUa(o.extras) || 'Без доплат'}</span>
+                    <span>{extrasUa(o) || 'Без доплат'}</span>
                     <span className="when">
                       {where(o)}, {dateUa(o.day)}, {o.hour}
                     </span>
@@ -151,7 +151,7 @@ export const OrderCard = ({ order, data, go, act, say }: Ctx & { order: Order })
   }
 
   const sum = Number(draft.sum) || 0
-  const yes = `Dzień dobry, tu Elno z Velmoro Clean. Potwierdzam sprzątanie auta: ${draft.day.split('-').reverse().join('.')}, godz. ${draft.hour}${draft.address ? ', ' + draft.address : ''}. Cena: ${sum} zł.`
+  const yes = `Dzień dobry, tu Elno z Velmoro Clean. Potwierdzam ${order.car ? 'sprzątanie auta' : 'czyszczenie'}: ${draft.day.split('-').reverse().join('.')}, godz. ${draft.hour}${draft.address ? ', ' + draft.address : ''}. Cena: ${sum} zł.`
   const google = data.settings.contacts.google
   const ask = 'Dziękuję za zamówienie! Będę wdzięczny za krótką opinię' + (google ? ' w Google: ' + google : '.')
   const hours = HOURS.includes(draft.hour) ? HOURS : [draft.hour, ...HOURS]
@@ -164,8 +164,9 @@ export const OrderCard = ({ order, data, go, act, say }: Ctx & { order: Order })
           <span className="big">{sum} zł</span>
         </div>
         <p>
-          {carUa(order.car)}. {extrasUa(order.extras) || 'Без доплат'}
+          {orderUa(order)}
         </p>
+        {order.comment && <p>Коментар: {order.comment}</p>}
         <p className="when">
           {where({ ...order, address: draft.address })}, {draft.day ? dateUa(draft.day) : ''}, {draft.hour}
         </p>
@@ -239,7 +240,7 @@ export const OrderCard = ({ order, data, go, act, say }: Ctx & { order: Order })
           )}
           {order.status === 1 && (
             <button className="b ink" type="button" onClick={() => void move(2, 'Готово, клієнт у базі')}>
-              Готово, авто чисте
+              Готово, усе чисто
             </button>
           )}
           {order.status === 2 && (
@@ -259,17 +260,17 @@ export const OrderCard = ({ order, data, go, act, say }: Ctx & { order: Order })
 }
 
 export const NewOrder = ({ data, act, go }: Ctx) => {
-  const [form, setForm] = useState({ phone: '', name: '', car: 's' as CarId, extras: [] as ExtraId[], address: '', day: data.now.day, hour: '10:00', source: 'Дзвінок' })
+  const [form, setForm] = useState({ phone: '', name: '', count: {} as Count, address: '', day: data.now.day, hour: '10:00', source: 'Дзвінок' })
   const [busy, setBusy] = useState(false)
   const set = (part: Partial<typeof form>) => setForm({ ...form, ...part })
-  const q = quote(data.settings.prices, form.car, form.extras)
+  const q = quote(data.settings.prices, form.count)
   const known = data.clients.find((c) => c.phone === digits(form.phone))
-  const ready = validPhone(form.phone) && !!form.day
+  const ready = validPhone(form.phone) && !!form.day && picked(form.count).length > 0
 
   const save = async () => {
     if (!ready || busy) return
     setBusy(true)
-    const ok = await act(() => call('POST', '/panel/orders', { ...form, name: form.name || known?.name || '' }), 'Записано')
+    const ok = await act(() => call('POST', '/panel/orders', { ...form, ...listOf(form.count), name: form.name || known?.name || '' }), 'Записано')
     setBusy(false)
     if (ok) {
       lastTab = 1
@@ -288,24 +289,31 @@ export const NewOrder = ({ data, act, go }: Ctx) => {
         Ім’я
       </label>
       <input className="in" id="nn" value={form.name} placeholder={known?.name} onChange={(e) => set({ name: e.target.value })} />
-      <label className="lb" htmlFor="nc">
-        Авто
-      </label>
-      <select className="in" id="nc" value={form.car} onChange={(e) => set({ car: e.target.value as CarId })}>
-        {CARS.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.ua}, {data.settings.prices[c.id].price} zł
-          </option>
-        ))}
-      </select>
-      <div className="checks">
-        {EXTRAS.map((e) => (
-          <label key={e.id}>
-            <input type="checkbox" checked={form.extras.includes(e.id)} onChange={() => set({ extras: form.extras.includes(e.id) ? form.extras.filter((x) => x !== e.id) : [...form.extras, e.id] })} />
-            <span>{e.ua}</span>
-            <strong>+{data.settings.prices[e.id].price} zł</strong>
-          </label>
-        ))}
+      <p className="lb">Що чистимо</p>
+      <div className="picks">
+        {ITEMS.map((e) => {
+          const n = form.count[e.id] ?? 0
+          const inCar = 'inCar' in e && !!e.inCar
+          const change = (to: number) => set({ count: tidy({ ...form.count, [e.id]: to }) })
+          return (
+            <div key={e.id} role="group" aria-label={e.ua} className={n ? 'on' : undefined}>
+              <span>
+                {e.ua}, {data.settings.prices[e.id].price} zł
+              </span>
+              {n > 0 && (
+                <>
+                  <button type="button" aria-label="Менше" onClick={() => change(n - 1)}>
+                    −
+                  </button>
+                  <strong aria-live="polite">{n}</strong>
+                </>
+              )}
+              <button type="button" aria-label="Додати" disabled={n >= (inCar ? carsIn(form.count) : MAX)} onClick={() => change(n + 1)}>
+                +
+              </button>
+            </div>
+          )
+        })}
       </div>
       <label className="lb" htmlFor="na">
         Адреса

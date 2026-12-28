@@ -1,6 +1,6 @@
 # Velmoro Clean
 
-Booking website and owner panel for a mobile car interior cleaning business in Warsaw. The client picks a car and extras, sees the price build up as a receipt, and books a free hour in about a minute. The owner gets the order in Telegram and runs everything from his phone.
+Booking website and owner panel for a mobile car interior cleaning business in Warsaw. The client picks cars, sofas or mattresses in any quantity, sees the price build up as a receipt, and books a free hour in three short steps. The owner gets the order in Telegram and runs everything from his phone.
 
 ![React 19](https://img.shields.io/badge/React_19-12343A?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-12343A?style=flat-square&logo=typescript&logoColor=5AA2EE)
@@ -18,7 +18,7 @@ Booking website and owner panel for a mobile car interior cleaning business in W
 
 **Site, in Polish**
 
-- Price calculator shown as a receipt that prints new lines as options are added
+- Order form in three steps: what to clean, where and when, contact. Several cars and pieces of furniture fit in one order, and the receipt with the total stays in view
 - Only hours that are really free: working days, Polish public holidays, days off, travel time between jobs and the length of the job are all taken into account
 - Before and after photos with a draggable divider that also works with touch and keyboard
 - Server-rendered page with structured data, sitemap and social preview

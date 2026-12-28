@@ -1,6 +1,6 @@
 import { addDays, digits, showPhone, warsaw, whatsappLink } from '../shared/logic'
 import type { Order } from '../shared/types'
-import { carUa, dateUa, durationUa, extrasUa, REMIND } from '../shared/ukrainian'
+import { carUa, dateUa, durationUa, orderUa, REMIND } from '../shared/ukrainian'
 import { same, sha, token } from './crypto'
 import { dropKv, getKv, readOrder, setKv } from './db'
 import type { Env } from './env'
@@ -26,7 +26,10 @@ export const api = async <T>(env: Env, method: string, body: unknown): Promise<T
   }
 }
 
-export const getChats = (env: Env) => getKv<Chats>(env.DB, 'telegram', NONE)
+export const getChats = async (env: Env) => {
+  const chats = await getKv<Chats>(env.DB, 'telegram', NONE)
+  return env.SITE && chats.origin ? { ...chats, origin: 'https://' + env.SITE } : chats
+}
 export const hookSecret = (env: Env) => sha(env.TELEGRAM_TOKEN + ':hook')
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -53,11 +56,12 @@ const orderText = (o: Order) =>
   [
     `<b>Нова заявка, ${o.sum} zł</b>`,
     '',
-    esc([carUa(o.car), extrasUa(o.extras).toLowerCase()].filter(Boolean).join(', ')),
+    esc(orderUa(o)),
     `${dateUa(o.day)}, ${o.hour}`,
     esc([o.address, o.district].filter(Boolean).join(', ')),
     [esc(o.name), showPhone(o.phone)].filter(Boolean).join(', '),
     'Робота ' + durationUa(o.minutes),
+    ...(o.comment ? ['Коментар: ' + esc(o.comment)] : []),
     '',
     'Прийшла з: ' + esc(o.source || 'Сайт'),
   ].join('\n')
@@ -111,7 +115,7 @@ const planTomorrow = async (env: Env, day: string) => {
   if (!results.length) return
   const { origin } = await getChats(env)
   const rows = results.map(readOrder).map((o) =>
-    [`${o.hour}, ${esc(o.address)}, ${carUa(o.car)}, ${o.sum} zł`, [esc(o.name), showPhone(o.phone)].filter(Boolean).join(', '), esc(o.note)].filter(Boolean).join('\n'),
+    [`${o.hour}, ${esc(o.address)}, ${esc(orderUa(o))}, ${o.sum} zł`, [esc(o.name), showPhone(o.phone)].filter(Boolean).join(', '), esc(o.comment), esc(o.note)].filter(Boolean).join('\n'),
   )
   await send(env, `<b>Завтра, ${dateUa(next)}</b>\n\n${rows.join('\n\n')}`, [{ text: 'Відкрити панель', url: origin + '/panel' }])
 }
