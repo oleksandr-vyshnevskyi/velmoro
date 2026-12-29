@@ -66,7 +66,7 @@ export const Footer = ({ site, phone, whatsapp, telegram, policy, setPolicy }: P
         <div className="policy">
           <h3>Polityka prywatności</h3>
           <p>
-            <strong>Kto odpowiada za dane.</strong> Administratorem danych jest Velmoro Clean, telefon {phone.text}.
+            <strong>Kto odpowiada za dane.</strong> Administratorem danych jest Velmoro Clean, telefon {phone.text}, e-mail {EMAIL}.
           </p>
           <p>
             <strong>Jakie dane i po co.</strong> Numer telefonu, adres, termin, szczegóły zamówienia i imię, jeśli je podasz. Są potrzebne, żeby potwierdzić termin, dojechać i wykonać usługę (art. 6 ust. 1 lit. b RODO). Podanie danych jest dobrowolne, ale bez nich (poza imieniem) nie mogę przyjąć zamówienia. Przypomnienie o kolejnym sprzątaniu wyślę tylko za Twoją zgodą (art. 6 ust. 1 lit. a RODO). Możesz ją wycofać w każdej chwili, wystarczy wiadomość.
@@ -75,10 +75,10 @@ export const Footer = ({ site, phone, whatsapp, telegram, policy, setPolicy }: P
             <strong>Jak długo.</strong> Tak długo, jak to potrzebne do obsługi zamówienia i ewentualnych roszczeń. Dane do przypomnień do czasu wycofania zgody.
           </p>
           <p>
-            <strong>Komu je przekazuję.</strong> Nie sprzedaję danych. Mają do nich dostęp tylko dostawcy, dzięki którym działa strona: Cloudflare (hosting i baza danych) oraz Telegram (powiadomienie o zamówieniu). Jeśli piszesz przez WhatsApp lub Telegram, obowiązują też zasady tych aplikacji.
+            <strong>Komu je przekazuję.</strong> Nie sprzedaję danych. Mają do nich dostęp tylko dostawcy, dzięki którym działa strona: Cloudflare (hosting i baza danych), Telegram (powiadomienie o zamówieniu) oraz OVHcloud (poczta, jeśli napiszesz e-mail). Cloudflare i Telegram mogą przetwarzać dane także poza Europejskim Obszarem Gospodarczym. Jeśli piszesz przez WhatsApp lub Telegram, obowiązują też zasady tych aplikacji.
           </p>
           <p>
-            <strong>Twoje prawa.</strong> Możesz poprosić o dostęp do danych, ich poprawienie, usunięcie, przeniesienie lub ograniczenie przetwarzania. Wystarczy zadzwonić albo napisać. Możesz też złożyć skargę do Prezesa UODO.
+            <strong>Twoje prawa.</strong> Możesz poprosić o dostęp do danych, ich poprawienie, usunięcie, przeniesienie lub ograniczenie przetwarzania. Wystarczy zadzwonić albo napisać na {EMAIL}. Możesz też złożyć skargę do Prezesa UODO.
           </p>
           <p>
             <strong>Pliki cookie i statystyki.</strong> Strona nie używa cookie do reklam ani statystyk. Liczy tylko kliknięcia w telefon, WhatsApp i Telegram oraz to, skąd ktoś trafił na stronę, bez danych, po których można rozpoznać osobę.
