@@ -10,7 +10,7 @@ Booking website and owner panel for a mobile car interior cleaning business in W
 ![D1 (SQLite)](https://img.shields.io/badge/D1_%28SQLite%29-12343A?style=flat-square&logo=sqlite&logoColor=5FD0CC)
 ![Telegram bot](https://img.shields.io/badge/Telegram_bot-12343A?style=flat-square&logo=telegram&logoColor=26A5E4)
 
-[Live site](https://velmoro-clean.velmoro.workers.dev)
+[Live site](https://velmoroclean.pl)
 
 ![Home page](docs/site.webp)
 
