@@ -66,7 +66,7 @@ export const Footer = ({ site, phone, whatsapp, telegram, policy, setPolicy }: P
         <div className="policy">
           <h3>Polityka prywatności</h3>
           <p>
-            <strong>Kto odpowiada za dane.</strong> Administratorem danych jest Velmoro Clean, telefon {phone.text}, e-mail {EMAIL}.
+            <strong>Kto odpowiada za dane.</strong> Administratorem danych jest Elnur Alievi, Velmoro Clean, telefon {phone.text}, e-mail {EMAIL}.
           </p>
           <p>
             <strong>Jakie dane i po co.</strong> Numer telefonu, adres, termin, szczegóły zamówienia i imię, jeśli je podasz. Są potrzebne, żeby potwierdzić termin, dojechać i wykonać usługę (art. 6 ust. 1 lit. b RODO). Podanie danych jest dobrowolne, ale bez nich (poza imieniem) nie mogę przyjąć zamówienia. Przypomnienie o kolejnym sprzątaniu wyślę tylko za Twoją zgodą (art. 6 ust. 1 lit. a RODO). Możesz ją wycofać w każdej chwili, wystarczy wiadomość.
