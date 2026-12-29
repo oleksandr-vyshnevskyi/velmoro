@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server'
-import { CARS } from '../shared/catalog'
+import { CARS, EMAIL } from '../shared/catalog'
 import { digits, warsaw } from '../shared/logic'
 import { capital, hoursText } from '../shared/polish'
 import type { Site } from '../shared/types'
@@ -26,6 +26,7 @@ const head = (site: Site, origin: string) => {
     logo: origin + '/icons/icon-512.png',
     image: origin + '/og.jpg',
     telephone: '+' + digits(site.contacts.phone),
+    email: EMAIL,
     priceRange: `${low}–${high} zł`,
     areaServed: { '@type': 'City', name: 'Warszawa' },
     address: { '@type': 'PostalAddress', addressLocality: 'Warszawa', addressCountry: 'PL' },

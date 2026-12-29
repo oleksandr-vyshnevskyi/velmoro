@@ -35,6 +35,8 @@ export const EXTRAS: Extra[] = [
   { id: 'pram', pl: 'Wózek dziecięcy', ua: 'Дитячий візок', d: 'M52 24H98C98 36 88 42 78 42H66C54 42 46 34 46 24Z M46 21C46 9 56 3 68 3V21Z M96 24L108 9H118V13H110L100 26Z M58 42L52 48H56L62 42Z M82 42L88 48H92L86 42Z M54 46A6.5 6.5 0 1 1 53.9 46Z M90 46A6.5 6.5 0 1 1 89.9 46Z' },
 ]
 
+export const EMAIL = 'kontakt@velmoroclean.pl'
+
 export const ITEMS: (Car | Extra)[] = [...CARS, ...EXTRAS]
 
 export const WORK_NAMES = [

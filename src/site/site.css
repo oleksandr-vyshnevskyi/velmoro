@@ -1558,6 +1558,15 @@ legend,
   white-space: nowrap;
 }
 
+.footer-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 20px;
+  text-underline-offset: 4px;
+}
+
 .footer-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -2224,7 +2233,8 @@ legend,
     color: var(--main);
   }
 
-  .footer-phone:hover {
+  .footer-phone:hover,
+  .footer-mail:hover {
     color: #5fd0cc;
   }
 

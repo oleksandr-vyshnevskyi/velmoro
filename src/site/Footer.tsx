@@ -1,3 +1,4 @@
+import { EMAIL } from '../shared/catalog'
 import { capital, freeText, hoursText } from '../shared/polish'
 import type { Site } from '../shared/types'
 import { Telegram, Whatsapp } from './icons'
@@ -19,6 +20,9 @@ export const Footer = ({ site, phone, whatsapp, telegram, policy, setPolicy }: P
     </div>
     <a className="footer-phone" href={phone.href}>
       {phone.text}
+    </a>
+    <a className="footer-mail" href={'mailto:' + EMAIL}>
+      {EMAIL}
     </a>
     <div className="footer-cards">
       <a className="wa" href={whatsapp} target="_blank" rel="noopener">
