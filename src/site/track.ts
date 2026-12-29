@@ -52,7 +52,25 @@ export const source = () => {
   }
 }
 
-export const click = (kind: 'call' | 'whatsapp' | 'telegram') => {
+const report = (kind: 'visit' | 'call' | 'whatsapp' | 'telegram') => {
   const body = new Blob([JSON.stringify({ kind, source: source() })], { type: 'application/json' })
   if (!navigator.sendBeacon?.('/api/click', body)) void fetch('/api/click', { method: 'POST', body, keepalive: true }).catch(() => {})
+}
+
+export const click = (kind: 'call' | 'whatsapp' | 'telegram') => report(kind)
+
+const count = () => {
+  try {
+    if (sessionStorage.getItem('visit')) return
+    sessionStorage.setItem('visit', '1')
+  } catch {
+    return
+  }
+  report('visit')
+}
+
+export const visit = () => {
+  if (navigator.webdriver) return
+  if ((document as Document & { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', count, { once: true })
+  else count()
 }

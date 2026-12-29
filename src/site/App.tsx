@@ -9,7 +9,7 @@ import { Hero } from './Hero'
 import { OrderBar } from './OrderBar'
 import { OrderSection } from './OrderSection'
 import { Reviews } from './Reviews'
-import { click } from './track'
+import { click, visit } from './track'
 import { useOrder } from './useOrder'
 import { Way } from './Way'
 import { Works } from './Works'
@@ -20,6 +20,8 @@ export const App = ({ site }: { site: Site }) => {
   const order = useOrder(site)
   const [policy, setPolicy] = useState(false)
   const phone = { href: 'tel:+' + digits(site.contacts.phone), text: showPhone(site.contacts.phone) }
+
+  useEffect(visit, [])
 
   useEffect(() => {
     const track = (e: MouseEvent) => {

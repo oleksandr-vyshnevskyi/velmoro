@@ -15,6 +15,7 @@ import { getChats, hookSecret, hourly, notifyOrder, onUpdate, send } from './tel
 const COOKIE = 'velmoro'
 const TRY = 'velmoro-code'
 const YEAR = 31_536_000
+const BOT = /bot|crawl|spider|headless|lighthouse|inspection|externalhit|preview/i
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -96,8 +97,10 @@ app.get('/api/busy', async (c) => c.json(await getBusy(c.env.DB, warsaw().day), 
 
 app.post('/api/click', async (c) => {
   const b = await c.req.json<{ kind: string; source: string }>().catch(() => null)
-  if (!b || !['call', 'whatsapp', 'telegram'].includes(b.kind)) return c.json({ ok: false }, 400)
-  if (await allow(c.env.DB, 'click:' + (await who(c)), 30, 3600)) {
+  if (!b || !['visit', 'call', 'whatsapp', 'telegram'].includes(b.kind)) return c.json({ ok: false }, 400)
+  if (getCookie(c, COOKIE) || BOT.test(c.req.header('user-agent') ?? '')) return c.json({ ok: true })
+  const visit = b.kind === 'visit'
+  if ((await allow(c.env.DB, (visit ? 'visit:' : 'click:') + (await who(c)), 30, 3600)) && (!visit || (await allow(c.env.DB, 'visits', 5000, 86_400)))) {
     await c.env.DB.prepare('INSERT INTO clicks (day, source, kind, count) VALUES (?, ?, ?, 1) ON CONFLICT (day, source, kind) DO UPDATE SET count = count + 1')
       .bind(warsaw().day, text(b.source, 30) || 'Сайт', b.kind)
       .run()

@@ -24,7 +24,7 @@ panel.get('/data', async (c) => {
     db.prepare('SELECT id, name, hidden, before_id, after_id FROM works WHERE deleted = 0 ORDER BY pos DESC').all<{ id: number; name: string; hidden: number; before_id: string; after_id: string }>(),
     db.prepare('SELECT id, name, text, source, car, hidden FROM reviews WHERE deleted = 0 ORDER BY id DESC').all<Review>(),
     db.prepare("SELECT source, count(*) AS orders, sum(status = 2) AS done, sum(CASE WHEN status = 2 THEN sum ELSE 0 END) AS sum FROM orders WHERE created > ? GROUP BY source").bind(Date.now() - 7_776_000_000).all<{ source: string; orders: number; done: number; sum: number }>(),
-    db.prepare("SELECT source, sum(CASE WHEN kind = 'call' THEN count ELSE 0 END) AS calls, sum(CASE WHEN kind != 'call' THEN count ELSE 0 END) AS chats FROM clicks WHERE day >= ? GROUP BY source").bind(month).all<{ source: string; calls: number; chats: number }>(),
+    db.prepare("SELECT source, sum(CASE WHEN kind = 'call' THEN count ELSE 0 END) AS calls, sum(CASE WHEN kind IN ('whatsapp', 'telegram') THEN count ELSE 0 END) AS chats, sum(CASE WHEN kind = 'visit' THEN count ELSE 0 END) AS visits FROM clicks WHERE day >= ? GROUP BY source").bind(month).all<{ source: string; calls: number; chats: number; visits: number }>(),
     getChats(c.env),
   ])
   const list = orders.results.map(readOrder)
@@ -42,7 +42,7 @@ panel.get('/data', async (c) => {
   const sources = new Map<string, Source>()
   const at = (name: string) => {
     const key = name || 'Сайт'
-    if (!sources.has(key)) sources.set(key, { source: key, orders: 0, done: 0, sum: 0, calls: 0, chats: 0 })
+    if (!sources.has(key)) sources.set(key, { source: key, orders: 0, done: 0, sum: 0, visits: 0, calls: 0, chats: 0 })
     return sources.get(key)!
   }
   for (const s of bySource.results) {
@@ -55,6 +55,7 @@ panel.get('/data', async (c) => {
     const row = at(s.source)
     row.calls += s.calls
     row.chats += s.chats
+    row.visits += s.visits
   }
   const data: PanelData = {
     settings,
@@ -62,7 +63,7 @@ panel.get('/data', async (c) => {
     clients: [...people.values()],
     works: works.results.map((w) => ({ id: w.id, name: w.name, hidden: !!w.hidden, before: '/api/photo/' + w.before_id, after: '/api/photo/' + w.after_id })),
     reviews: reviews.results.map((r) => ({ ...r, hidden: !!r.hidden })),
-    sources: [...sources.values()].sort((a, b) => b.orders - a.orders || b.calls + b.chats - a.calls - a.chats),
+    sources: [...sources.values()].sort((a, b) => b.orders - a.orders || b.calls + b.chats - a.calls - a.chats || b.visits - a.visits),
     telegram: chats.list.length > 0,
     now: { day: now.day, hour: Math.floor(now.minutes / 60) },
   }

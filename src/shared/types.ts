@@ -77,7 +77,7 @@ export type Client = {
 
 export type Work = { id: number; name: string; hidden: boolean; before: string; after: string }
 export type Review = SiteReview & { hidden: boolean }
-export type Source = { source: string; orders: number; done: number; sum: number; calls: number; chats: number }
+export type Source = { source: string; orders: number; done: number; sum: number; visits: number; calls: number; chats: number }
 
 export type PanelData = {
   settings: Settings

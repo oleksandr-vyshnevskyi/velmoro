@@ -81,7 +81,7 @@ export const Footer = ({ site, phone, whatsapp, telegram, policy, setPolicy }: P
             <strong>Twoje prawa.</strong> Możesz poprosić o dostęp do danych, ich poprawienie, usunięcie, przeniesienie lub ograniczenie przetwarzania. Wystarczy zadzwonić albo napisać na {EMAIL}. Możesz też złożyć skargę do Prezesa UODO.
           </p>
           <p>
-            <strong>Pliki cookie i statystyki.</strong> Strona nie używa cookie do reklam ani statystyk. Liczy tylko kliknięcia w telefon, WhatsApp i Telegram oraz to, skąd ktoś trafił na stronę, bez danych, po których można rozpoznać osobę.
+            <strong>Pliki cookie i statystyki.</strong> Strona nie używa cookie do reklam ani statystyk. Liczy tylko wizyty, kliknięcia w telefon, WhatsApp i Telegram oraz to, skąd ktoś trafił na stronę, bez danych, po których można rozpoznać osobę.
           </p>
         </div>
       )}

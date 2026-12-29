@@ -310,10 +310,13 @@ export const Sources = ({ data }: Ctx) => (
             <span className="big">{s.sum} zł</span>
           </div>
           <p>
-            Заявок: {s.orders}, готових: {s.done}
+            Зайшли на сайт: {s.visits}
           </p>
-          <p className="dim">
+          <p>
             Натиснули «подзвонити»: {s.calls}, WhatsApp і Telegram: {s.chats}
+          </p>
+          <p>
+            Заявок: {s.orders}, готових: {s.done}
           </p>
         </article>
       ))}
