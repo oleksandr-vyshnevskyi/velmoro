@@ -29,7 +29,7 @@ Booking website and owner panel for a mobile car interior cleaning business in W
 
 - Orders, client list, prices, schedule, photos, reviews and questions, with undo after a change
 - Warning when a new job overlaps with another one
-- Shows which ads bring orders
+- Shows how each ad performs: visits, taps on phone and messengers, orders and income, counted without cookies
 - Works on a phone and on a desktop
 
 ![Owner panel](docs/panel.webp)
@@ -52,7 +52,7 @@ React 19, TypeScript, Vite, Hono, Cloudflare Workers, D1 (SQLite). No UI library
 
 ## Run locally
 
-Node.js 22 or newer.
+Node.js 22.19 or newer.
 
 ```
 git clone <repository url>
@@ -72,6 +72,7 @@ npm run dev
 1. `npx wrangler d1 create velmoro` and put the `database_id` into `wrangler.jsonc`
 2. `npm run deploy`
 3. `npx wrangler secret put OWNER_KEY` and `npx wrangler secret put TELEGRAM_TOKEN`
+4. For your own domain, add it to `routes` with `custom_domain` and set `SITE` in `vars`, both in `wrangler.jsonc`. Other addresses will redirect to it
 
 ## Structure
 
