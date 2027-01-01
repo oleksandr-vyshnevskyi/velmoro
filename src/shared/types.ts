@@ -85,7 +85,6 @@ export type PanelData = {
   clients: Client[]
   works: Work[]
   reviews: Review[]
-  sources: Source[]
   telegram: boolean
   now: { day: string; hour: number }
 }

@@ -11,20 +11,21 @@ export const panel = new Hono<{ Bindings: Env }>()
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const int = (v: unknown, max: number) => Math.min(max, Math.max(0, Math.round(Number(v)) || 0))
+const midnight = (day: string) => {
+  const t = Date.parse(day + 'T00:00:00Z') - 7_200_000
+  return warsaw(t).day === day ? t : t + 3_600_000
+}
 const isHour = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
 panel.get('/data', async (c) => {
   const db = c.env.DB
   const now = warsaw()
-  const month = addDays(now.day, -90)
-  const [settings, orders, clients, works, reviews, bySource, clicks, chats] = await Promise.all([
+  const [settings, orders, clients, works, reviews, chats] = await Promise.all([
     getSettings(db),
     db.prepare('SELECT * FROM orders WHERE status != 3 ORDER BY status, day, hour').all(),
     db.prepare('SELECT * FROM clients').all<{ phone: string; name: string; allowed: number; reminded: number }>(),
     db.prepare('SELECT id, name, hidden, before_id, after_id FROM works WHERE deleted = 0 ORDER BY pos DESC').all<{ id: number; name: string; hidden: number; before_id: string; after_id: string }>(),
     db.prepare('SELECT id, name, text, source, car, hidden FROM reviews WHERE deleted = 0 ORDER BY id DESC').all<Review>(),
-    db.prepare("SELECT source, count(*) AS orders, sum(status = 2) AS done, sum(CASE WHEN status = 2 THEN sum ELSE 0 END) AS sum FROM orders WHERE created > ? GROUP BY source").bind(Date.now() - 7_776_000_000).all<{ source: string; orders: number; done: number; sum: number }>(),
-    db.prepare("SELECT source, sum(CASE WHEN kind = 'call' THEN count ELSE 0 END) AS calls, sum(CASE WHEN kind IN ('whatsapp', 'telegram') THEN count ELSE 0 END) AS chats, sum(CASE WHEN kind = 'visit' THEN count ELSE 0 END) AS visits FROM clicks WHERE day >= ? GROUP BY source").bind(month).all<{ source: string; calls: number; chats: number; visits: number }>(),
     getChats(c.env),
   ])
   const list = orders.results.map(readOrder)
@@ -39,6 +40,27 @@ panel.get('/data', async (c) => {
     }
     if (o.status === 2) p.visits.push({ day: o.day, sum: o.sum })
   }
+  const data: PanelData = {
+    settings,
+    orders: [...list.filter((o) => o.status < 2), ...list.filter((o) => o.status === 2).reverse().slice(0, 60)],
+    clients: [...people.values()],
+    works: works.results.map((w) => ({ id: w.id, name: w.name, hidden: !!w.hidden, before: '/api/photo/' + w.before_id, after: '/api/photo/' + w.after_id })),
+    reviews: reviews.results.map((r) => ({ ...r, hidden: !!r.hidden })),
+    telegram: chats.list.length > 0,
+    now: { day: now.day, hour: Math.floor(now.minutes / 60) },
+  }
+  return c.json(data)
+})
+
+panel.get('/sources', async (c) => {
+  const db = c.env.DB
+  const from = c.req.query('from') ?? ''
+  const to = c.req.query('to') ?? ''
+  if (!isDay(from) || !isDay(to) || from > to) return c.json({ error: 'bad' }, 400)
+  const [bySource, clicks] = await Promise.all([
+    db.prepare("SELECT source, count(*) AS orders, sum(status = 2) AS done, sum(CASE WHEN status = 2 THEN sum ELSE 0 END) AS sum FROM orders WHERE created >= ? AND created < ? GROUP BY source").bind(midnight(from), midnight(addDays(to, 1))).all<{ source: string; orders: number; done: number; sum: number }>(),
+    db.prepare("SELECT source, sum(CASE WHEN kind = 'call' THEN count ELSE 0 END) AS calls, sum(CASE WHEN kind IN ('whatsapp', 'telegram') THEN count ELSE 0 END) AS chats, sum(CASE WHEN kind = 'visit' THEN count ELSE 0 END) AS visits FROM clicks WHERE day BETWEEN ? AND ? GROUP BY source").bind(from, to).all<{ source: string; calls: number; chats: number; visits: number }>(),
+  ])
   const sources = new Map<string, Source>()
   const at = (name: string) => {
     const key = name || 'Сайт'
@@ -57,17 +79,7 @@ panel.get('/data', async (c) => {
     row.chats += s.chats
     row.visits += s.visits
   }
-  const data: PanelData = {
-    settings,
-    orders: [...list.filter((o) => o.status < 2), ...list.filter((o) => o.status === 2).reverse().slice(0, 60)],
-    clients: [...people.values()],
-    works: works.results.map((w) => ({ id: w.id, name: w.name, hidden: !!w.hidden, before: '/api/photo/' + w.before_id, after: '/api/photo/' + w.after_id })),
-    reviews: reviews.results.map((r) => ({ ...r, hidden: !!r.hidden })),
-    sources: [...sources.values()].sort((a, b) => b.orders - a.orders || b.calls + b.chats - a.calls - a.chats || b.visits - a.visits),
-    telegram: chats.list.length > 0,
-    now: { day: now.day, hour: Math.floor(now.minutes / 60) },
-  }
-  return c.json(data)
+  return c.json([...sources.values()].sort((a, b) => b.orders - a.orders || b.calls + b.chats - a.calls - a.chats || b.visits - a.visits))
 })
 
 panel.post('/orders', async (c) => {

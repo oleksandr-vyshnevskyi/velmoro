@@ -391,6 +391,23 @@ textarea.in {
   color: #fff;
 }
 
+.range .segs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+}
+
+.range .segs button:not([aria-pressed='true']) {
+  background: #e4e6e6;
+}
+
+.range .two {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.range .dim {
+  margin-top: 12px;
+}
+
 .open {
   display: block;
   width: 100%;
@@ -996,6 +1013,10 @@ textarea.in {
   .s-works .empty,
   .s-sources .empty {
     grid-column: 1 / -1;
+  }
+
+  .s-sources > .range {
+    max-width: 680px;
   }
 
   .s-off {

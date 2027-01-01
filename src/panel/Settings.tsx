@@ -1,7 +1,7 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { CARS, EXTRAS } from '../shared/catalog'
-import { addDays, AHEAD, closedDay, holiday, resting, showPhone, validPhone, weekday } from '../shared/logic'
-import type { Day, Faq, Off, PriceId, Settings } from '../shared/types'
+import { addDays, AHEAD, closedDay, holiday, isDay, resting, showPhone, validPhone, weekday } from '../shared/logic'
+import type { Day, Faq, Off, PriceId, Settings, Source } from '../shared/types'
 import { dateUa, HOLIDAY, plural } from '../shared/ukrainian'
 import { ApiError, call } from './api'
 import { HOURS } from './Orders'
@@ -299,42 +299,142 @@ export const FaqEditor = (ctx: Ctx) => {
   )
 }
 
-export const Sources = ({ data }: Ctx) => (
-  <>
-    <p>За останні 90 днів. Гроші рахуються тільки за готові заявки.</p>
-    <div className="stack">
-      {data.sources.map((s) => (
-        <article key={s.source} className="card">
-          <div className="row">
-            <strong>{s.source}</strong>
-            <span className="big">{s.sum} zł</span>
-          </div>
-          <p>
-            Зайшли на сайт: {s.visits}
-          </p>
-          <p>
-            Натиснули «подзвонити»: {s.calls}, WhatsApp і Telegram: {s.chats}
-          </p>
-          <p>
-            Заявок: {s.orders}, готових: {s.done}
-          </p>
-        </article>
-      ))}
-      {!data.sources.length && <p className="empty">Поки немає даних. З’являться після перших відвідувачів.</p>}
+const RANGES = [7, 30, 90]
+const RANGE = 'velmoro-range'
+type Range = { days: number; from: string; to: string }
+
+const readRange = (today: string): Range => {
+  const range = { days: 30, from: addDays(today, -29), to: today }
+  try {
+    const saved = JSON.parse(localStorage.getItem(RANGE) ?? '') as Range
+    if (RANGES.includes(saved.days)) return { ...range, days: saved.days }
+    if (saved.days === 0 && isDay(saved.from) && (!saved.to || isDay(saved.to))) return { days: 0, from: saved.from, to: saved.to || today }
+  } catch {
+    return range
+  }
+  return range
+}
+
+const Numbers = ({ name, s }: { name: string; s: Omit<Source, 'source'> }) => (
+  <article className="card">
+    <div className="row">
+      <strong>{name}</strong>
+      <span className="big">{s.sum} zł</span>
     </div>
-    <section className="card">
-      <h2>Як це рахувати</h2>
-      <p>До адреси сайту додай позначку, і тут буде видно, звідки прийшла людина:</p>
-      <p className="text">
-        {location.origin}/?z=olx
-        <br />
-        {location.origin}/?z=tg-mokotow
-        <br />
-        {location.origin}/?z=wizytowka
-      </p>
-    </section>
-  </>
+    <p>Зайшли на сайт: {s.visits}</p>
+    <p>
+      Натиснули «подзвонити»: {s.calls}, WhatsApp і Telegram: {s.chats}
+    </p>
+    <p>
+      Заявок: {s.orders}, готових: {s.done}
+    </p>
+  </article>
 )
+
+export const Sources = ({ data, reload }: Ctx) => {
+  const today = data.now.day
+  const [range, setRange] = useState(() => readRange(today))
+  const [list, setList] = useState<Source[] | null>(null)
+  const [error, setError] = useState(false)
+  const from = range.days ? addDays(today, 1 - range.days) : range.from
+  const to = range.days ? today : range.to
+  const wrong = from > to
+
+  const pick = (next: Range) => {
+    setRange(next)
+    try {
+      localStorage.setItem(RANGE, JSON.stringify({ ...next, to: next.to === today ? '' : next.to }))
+    } catch {
+      return
+    }
+  }
+
+  useEffect(() => {
+    if (wrong) return
+    let old = false
+    call<Source[]>('GET', `/panel/sources?from=${from}&to=${to}`)
+      .then((next) => {
+        if (old) return
+        setList(next)
+        setError(false)
+      })
+      .catch((e) => {
+        if (old) return
+        if (e instanceof ApiError && e.status === 401) void reload()
+        else setError(true)
+      })
+    return () => {
+      old = true
+    }
+  }, [from, to, wrong, data, reload])
+
+  const total = { orders: 0, done: 0, sum: 0, visits: 0, calls: 0, chats: 0 }
+  for (const s of list ?? []) for (const key of Object.keys(total) as (keyof typeof total)[]) total[key] += s[key]
+
+  return (
+    <>
+      <section className="card range">
+        <div role="group" aria-label="За який час" className="segs">
+          {RANGES.map((days) => (
+            <button key={days} type="button" aria-pressed={range.days === days} onClick={() => pick({ days, from: range.from, to: range.to })}>
+              {plural(days, 'день', 'дні', 'днів')}
+            </button>
+          ))}
+          <button type="button" aria-pressed={!range.days} onClick={() => range.days && pick({ days: 0, from, to })}>
+            Свої дати
+          </button>
+        </div>
+        {!range.days && (
+          <div className="two">
+            <div>
+              <label className="lb first" htmlFor="rf">
+                З якого дня
+              </label>
+              <input className="in" id="rf" type="date" max={today} value={range.from} onChange={(e) => e.target.value && pick({ ...range, from: e.target.value })} />
+            </div>
+            <div>
+              <label className="lb first" htmlFor="rt">
+                По який день
+              </label>
+              <input className="in" id="rt" type="date" max={today} value={range.to} onChange={(e) => e.target.value && pick({ ...range, to: e.target.value })} />
+            </div>
+          </div>
+        )}
+        {wrong && (
+          <p role="alert" className="bad">
+            Перший день пізніше за останній.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="bad">
+            Не вийшло завантажити. Перевір інтернет.
+          </p>
+        )}
+        <p className="dim">Заявка рахується в той день, коли прийшла. Гроші тільки за готові заявки.</p>
+      </section>
+      {!wrong && list && (
+        <div className="stack">
+          {list.length > 1 && <Numbers name="Разом" s={total} />}
+          {list.map((s) => (
+            <Numbers key={s.source} name={s.source} s={s} />
+          ))}
+          {!list.length && <p className="empty">За ці дні нікого не було.</p>}
+        </div>
+      )}
+      <section className="card">
+        <h2>Як це рахувати</h2>
+        <p>До адреси сайту додай позначку, і тут буде видно, звідки прийшла людина:</p>
+        <p className="text">
+          {location.origin}/?z=olx
+          <br />
+          {location.origin}/?z=tg-mokotow
+          <br />
+          {location.origin}/?z=wizytowka
+        </p>
+      </section>
+    </>
+  )
+}
 
 const csv = (rows: (string | number)[][]) =>
   '\ufeff' + rows.map((r) => r.map((v) => '"' + String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"').join(';')).join('\r\n')
