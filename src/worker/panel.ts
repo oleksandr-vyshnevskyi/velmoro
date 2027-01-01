@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { carById } from '../shared/catalog'
+import { reviewItem } from '../shared/catalog'
 import { addDays, digits, isDay, listOf, quote, readItems, validPhone, warsaw } from '../shared/logic'
 import type { CarId, Client, ExtraId, Order, PanelData, Review, Settings, Source } from '../shared/types'
 import { token } from './crypto'
@@ -217,7 +217,7 @@ panel.post('/reviews', async (c) => {
   const body = text(b.text, 3000)
   if (!name || !body) return c.json({ error: 'bad' }, 400)
   await c.env.DB.prepare('INSERT INTO reviews (created, name, text, source, car) VALUES (?, ?, ?, ?, ?)')
-    .bind(Date.now(), name, body, text(b.source, 30) || 'Google', carById(String(b.car))?.id ?? '')
+    .bind(Date.now(), name, body, text(b.source, 30) || 'Google', reviewItem(String(b.car))?.id ?? '')
     .run()
   await touchSite(c.env.DB)
   return c.json({ ok: true })

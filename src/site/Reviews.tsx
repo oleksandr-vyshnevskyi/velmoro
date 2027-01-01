@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { carById, REVIEW_SOURCES } from '../shared/catalog'
+import { REVIEW_SOURCES, reviewItem } from '../shared/catalog'
 import type { SiteReview } from '../shared/types'
 import { CarIcon } from './CarIcon'
 import { Stars } from './icons'
@@ -10,7 +10,7 @@ const LONG = 170
 const Review = ({ review }: { review: SiteReview }) => {
   const [open, setOpen] = useState(false)
   const long = review.text.length > LONG
-  const car = carById(review.car)
+  const item = reviewItem(review.car)
   const from = REVIEW_SOURCES.find((s) => s.id === review.source)?.pl ?? ''
   const cut = review.text.lastIndexOf(' ', 150)
   return (
@@ -29,9 +29,14 @@ const Review = ({ review }: { review: SiteReview }) => {
       <figcaption>
         <span>
           <strong>{review.name}</strong>
-          {[car?.short, from].filter(Boolean).join(', ')}
+          {[item?.short, from].filter(Boolean).join(', ')}
         </span>
-        {car && <CarIcon car={car} bg="#fff" />}
+        {item && 'x1' in item && <CarIcon car={item} bg="#fff" />}
+        {item && !('x1' in item) && (
+          <svg viewBox="0 0 160 62" aria-hidden="true">
+            <path d={item.d} fill="currentColor" fillRule="evenodd" />
+          </svg>
+        )}
       </figcaption>
     </figure>
   )

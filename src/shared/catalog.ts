@@ -19,7 +19,7 @@ export const CARS: Car[] = [
   { id: 'xl', pl: 'Bus / auto 7-miejscowe', ua: 'Бус або 7 місць', short: 'Bus', x1: 32, x2: 125, y: 50, r: 10, d: 'M7 52C5 52 4 51 4 48V10C4 5.5 6.5 3 11 3H96C104 3 109 5 114 10L130 27L145 32C150 34 152 37 152 42V48C152 51 151 52 149 52Z M10 24V12C10 9.5 11.5 8.5 13.5 8.5H38V24Z M42 8.5H70V24H42Z M74 8.5H95C101 8.5 105 10 109 14L118.5 24H74Z M140 34L144.5 35.8C147.5 37 148.5 38.8 148.5 41H144C141.3 41 140 38.5 140 34Z' },
 ]
 
-export type Extra = { id: ExtraId; pl: string; ua: string; size?: string; d?: string; inCar?: boolean }
+export type Extra = { id: ExtraId; pl: string; ua: string; short?: string; size?: string; d?: string; inCar?: boolean }
 
 const SOFA = 'M22 26C22 20 26 16 32 16H118C124 16 128 20 128 26V32H116V29H34V32H22Z M12 32C12 27.5 15 25 18.5 25C22 25 25 27.5 25 32V38H125V32C125 27.5 128 25 131.5 25C135 25 138 27.5 138 32V50H132V56H124V50H26V56H18V50H12Z'
 const BED = 'M12 30L34 16H128L146 30Z M10 33H148V48C148 50.5 146 52 144 52H14C12 52 10 50.5 10 48Z M18 39V42H140V39Z'
@@ -27,12 +27,12 @@ const BED = 'M12 30L34 16H128L146 30Z M10 33H148V48C148 50.5 146 52 144 52H14C12
 export const EXTRAS: Extra[] = [
   { id: 'hair', pl: 'Sierść w aucie', ua: 'Шерсть тварин', inCar: true },
   { id: 'sand', pl: 'Dużo piasku w aucie', ua: 'Багато піску і крихт', inCar: true },
-  { id: 'sofa', pl: 'Kanapa, 2–3 miejsca', ua: 'Диван, 2–3 місця', d: SOFA },
-  { id: 'corner', pl: 'Kanapa narożna', ua: 'Кутовий диван', size: 'do 5 miejsc', d: SOFA },
-  { id: 'bed', pl: 'Materac do 100 cm', ua: 'Матрац до 100 см', d: BED },
-  { id: 'double', pl: 'Materac do 180 cm', ua: 'Матрац до 180 см', d: BED },
-  { id: 'seat', pl: 'Fotelik dziecięcy', ua: 'Дитяче крісло', d: 'M36 8C36 5 38 3 41 3H61C64 3 66 5 66 8V30H36Z M30 14H33V33H69V14H72C76 14 78 17 78 20V46C78 52 74 56 68 56H34C28 56 24 52 24 46V20C24 17 26 14 30 14Z' },
-  { id: 'pram', pl: 'Wózek dziecięcy', ua: 'Дитячий візок', d: 'M52 24H98C98 36 88 42 78 42H66C54 42 46 34 46 24Z M46 21C46 9 56 3 68 3V21Z M96 24L108 9H118V13H110L100 26Z M58 42L52 48H56L62 42Z M82 42L88 48H92L86 42Z M54 46A6.5 6.5 0 1 1 53.9 46Z M90 46A6.5 6.5 0 1 1 89.9 46Z' },
+  { id: 'sofa', pl: 'Kanapa, 2–3 miejsca', ua: 'Диван, 2–3 місця', short: 'Kanapa', d: SOFA },
+  { id: 'corner', pl: 'Kanapa narożna', ua: 'Кутовий диван', short: 'Kanapa narożna', size: 'do 5 miejsc', d: SOFA },
+  { id: 'bed', pl: 'Materac do 100 cm', ua: 'Матрац до 100 см', short: 'Materac', d: BED },
+  { id: 'double', pl: 'Materac do 180 cm', ua: 'Матрац до 180 см', short: 'Materac', d: BED },
+  { id: 'seat', pl: 'Fotelik dziecięcy', ua: 'Дитяче крісло', short: 'Fotelik', d: 'M36 8C36 5 38 3 41 3H61C64 3 66 5 66 8V30H36Z M30 14H33V33H69V14H72C76 14 78 17 78 20V46C78 52 74 56 68 56H34C28 56 24 52 24 46V20C24 17 26 14 30 14Z' },
+  { id: 'pram', pl: 'Wózek dziecięcy', ua: 'Дитячий візок', short: 'Wózek', d: 'M52 24H98C98 36 88 42 78 42H66C54 42 46 34 46 24Z M46 21C46 9 56 3 68 3V21Z M96 24L108 9H118V13H110L100 26Z M58 42L52 48H56L62 42Z M82 42L88 48H92L86 42Z M54 46A6.5 6.5 0 1 1 53.9 46Z M90 46A6.5 6.5 0 1 1 89.9 46Z' },
 ]
 
 export const EMAIL = 'kontakt@velmoroclean.pl'
@@ -113,3 +113,5 @@ export const DEFAULTS: Settings = {
 }
 
 export const carById = (id: string) => CARS.find((c) => c.id === id)
+export const FURNITURE = EXTRAS.filter((e) => !e.inCar)
+export const reviewItem = (id: string) => [...CARS, ...FURNITURE].find((e) => e.id === id)

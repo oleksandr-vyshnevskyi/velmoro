@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CARS, REVIEW_SOURCES, WORK_NAMES } from '../shared/catalog'
+import { CARS, FURNITURE, REVIEW_SOURCES, reviewItem, WORK_NAMES } from '../shared/catalog'
 import { call, shrink } from './api'
 import type { Ctx } from './Panel'
 
@@ -157,13 +157,13 @@ export const Reviews = ({ data, act }: Ctx) => {
           </div>
           <div>
             <label className="lb first" htmlFor="rc">
-              Авто
+              Що чистили
             </label>
             <select className="in" id="rc" value={form.car} onChange={(e) => set({ car: e.target.value })}>
               <option value="">Не вказувати</option>
-              {CARS.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.ua}
+              {[...CARS, ...FURNITURE].map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.ua}
                 </option>
               ))}
             </select>
@@ -179,7 +179,7 @@ export const Reviews = ({ data, act }: Ctx) => {
       <div className="stack">
         {data.reviews.map((r) => (
           <article key={r.id} className={r.hidden ? 'card off' : 'card'}>
-            <strong>{r.name}</strong> <span className="dim">з {r.source}</span>
+            <strong>{r.name}</strong> <span className="dim">{['з ' + r.source, reviewItem(r.car)?.ua].filter(Boolean).join(', ')}</span>
             <p className="text">{r.text}</p>
             <div className="tools">
               <button type="button" onClick={() => void act(() => patch(r.id, { hidden: !r.hidden }))}>
