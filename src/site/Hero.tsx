@@ -90,7 +90,7 @@ export const Hero = ({ phone, low, works, reviews }: Props) => {
       <div className="hero-body">
         <h1>Sprzątanie wnętrza auta z dojazdem</h1>
         <div className="hero-row">
-          <p>Odkurzanie, czyszczenie elementów plastikowych i mycie szyb od środka. Przyjeżdżam do Ciebie w całej Warszawie, więc nie musisz nigdzie jechać.</p>
+          <p>Mobilne czyszczenie wnętrza samochodu: odkurzanie, czyszczenie elementów plastikowych i mycie szyb od środka. Przyjeżdżam do Ciebie w całej Warszawie.</p>
           <div className="hero-actions">
             <a className="btn press" href="#cena">
               Policz cenę, od {low} zł

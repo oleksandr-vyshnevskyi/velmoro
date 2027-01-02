@@ -54,7 +54,7 @@ export const Footer = ({ site, phone, whatsapp, telegram, policy, setPolicy }: P
     <div id="prywatnosc" className="legal">
       <div>
         <p>© {site.today.slice(0, 4)} Velmoro Clean. Wszelkie prawa zastrzeżone.</p>
-        <p>Sprzątanie wnętrz aut z dojazdem, cała Warszawa</p>
+        <p>Mobilne sprzątanie samochodów z dojazdem, cała Warszawa</p>
         <button type="button" aria-expanded={policy} onClick={() => setPolicy(!policy)}>
           Polityka prywatności
         </button>

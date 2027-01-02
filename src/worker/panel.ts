@@ -225,7 +225,8 @@ panel.post('/reviews', async (c) => {
 
 panel.patch('/reviews/:id', async (c) => {
   const id = Number(c.req.param('id'))
-  const b = await c.req.json<{ hidden?: boolean; deleted?: boolean }>()
+  const b = await c.req.json<{ hidden?: boolean; deleted?: boolean; car?: string }>()
+  if (b.car !== undefined) await c.env.DB.prepare('UPDATE reviews SET car = ? WHERE id = ?').bind(reviewItem(String(b.car))?.id ?? '', id).run()
   if (b.hidden !== undefined) await c.env.DB.prepare('UPDATE reviews SET hidden = ? WHERE id = ?').bind(b.hidden ? 1 : 0, id).run()
   if (b.deleted !== undefined) await c.env.DB.prepare('UPDATE reviews SET deleted = ? WHERE id = ?').bind(b.deleted ? Date.now() : 0, id).run()
   await touchSite(c.env.DB)

@@ -27,7 +27,8 @@ const label = (raw: string) => NAMES[raw.toLowerCase()] ?? raw.replace(/[^\p{L}\
 
 const detect = () => {
   const q = new URLSearchParams(location.search)
-  if (q.has('gclid') || q.has('gad_source')) return 'Google Ads'
+  if (['gclid', 'gbraid', 'wbraid', 'gad_source'].some((k) => q.has(k))) return 'Google Ads'
+  if (q.has('msclkid')) return 'Microsoft Ads'
   const tag = q.get('z') || q.get('utm_source')
   if (tag) return label(tag)
   if (q.has('fbclid')) return 'Facebook'

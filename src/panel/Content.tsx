@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CARS, FURNITURE, REVIEW_SOURCES, reviewItem, WORK_NAMES } from '../shared/catalog'
+import { CARS, FURNITURE, REVIEW_SOURCES, WORK_NAMES } from '../shared/catalog'
 import { call, shrink } from './api'
 import type { Ctx } from './Panel'
 
@@ -123,6 +123,17 @@ export const Works = ({ data, act, say }: Ctx) => {
   )
 }
 
+const Items = () => (
+  <>
+    <option value="">Не вказувати</option>
+    {[...CARS, ...FURNITURE].map((e) => (
+      <option key={e.id} value={e.id}>
+        {e.ua}
+      </option>
+    ))}
+  </>
+)
+
 export const Reviews = ({ data, act }: Ctx) => {
   const [form, setForm] = useState({ name: '', text: '', source: 'Google', car: '' })
   const set = (part: Partial<typeof form>) => setForm({ ...form, ...part })
@@ -160,12 +171,7 @@ export const Reviews = ({ data, act }: Ctx) => {
               Що чистили
             </label>
             <select className="in" id="rc" value={form.car} onChange={(e) => set({ car: e.target.value })}>
-              <option value="">Не вказувати</option>
-              {[...CARS, ...FURNITURE].map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.ua}
-                </option>
-              ))}
+              <Items />
             </select>
           </div>
         </div>
@@ -179,8 +185,14 @@ export const Reviews = ({ data, act }: Ctx) => {
       <div className="stack">
         {data.reviews.map((r) => (
           <article key={r.id} className={r.hidden ? 'card off' : 'card'}>
-            <strong>{r.name}</strong> <span className="dim">{['з ' + r.source, reviewItem(r.car)?.ua].filter(Boolean).join(', ')}</span>
+            <strong>{r.name}</strong> <span className="dim">з {r.source}</span>
             <p className="text">{r.text}</p>
+            <label className="lb" htmlFor={'ri' + r.id}>
+              Що чистили
+            </label>
+            <select className="in" id={'ri' + r.id} value={r.car} onChange={(e) => void act(() => patch(r.id, { car: e.target.value }), 'Збережено, на сайті вже нове', () => patch(r.id, { car: r.car }))}>
+              <Items />
+            </select>
             <div className="tools">
               <button type="button" onClick={() => void act(() => patch(r.id, { hidden: !r.hidden }))}>
                 {r.hidden ? 'Показати' : 'Сховати'}

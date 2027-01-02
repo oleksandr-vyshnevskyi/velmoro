@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server'
-import { CARS, EMAIL } from '../shared/catalog'
+import { CARS, EMAIL, FURNITURE } from '../shared/catalog'
 import { digits, warsaw } from '../shared/logic'
 import { capital, hoursText } from '../shared/polish'
 import type { Site } from '../shared/types'
@@ -16,7 +16,7 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c')
 const head = (site: Site, origin: string) => {
   const low = Math.min(...CARS.map((c) => site.prices[c.id].price))
   const high = Math.max(...CARS.map((c) => site.prices[c.id].price))
-  const text = `Odkurzanie, czyszczenie elementów plastikowych i mycie szyb od środka pod Twoim domem w całej Warszawie. Od ${low} zł, dojazd 0 zł. ${capital(hoursText(site.days))}.`
+  const text = `Mobilne czyszczenie wnętrza samochodu pod Twoim domem w całej Warszawie: odkurzanie, elementy plastikowe i szyby od środka. Od ${low} zł, dojazd 0 zł. ${capital(hoursText(site.days))}.`
   const data = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -31,11 +31,11 @@ const head = (site: Site, origin: string) => {
     areaServed: { '@type': 'City', name: 'Warszawa' },
     address: { '@type': 'PostalAddress', addressLocality: 'Warszawa', addressCountry: 'PL' },
     openingHoursSpecification: site.days.flatMap((d, i) => (d.on ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: DAYS[i], opens: d.a, closes: d.b }] : [])),
-    makesOffer: CARS.map((c) => ({
+    makesOffer: [...CARS, ...FURNITURE].map((c) => ({
       '@type': 'Offer',
       price: site.prices[c.id].price,
       priceCurrency: 'PLN',
-      itemOffered: { '@type': 'Service', name: 'Sprzątanie wnętrza auta: ' + c.pl },
+      itemOffered: { '@type': 'Service', name: ('x1' in c ? 'Czyszczenie wnętrza samochodu: ' : 'Czyszczenie: ') + c.pl },
     })),
   }
   return [

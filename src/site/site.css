@@ -2151,6 +2151,23 @@ legend,
   transition: background-size 0.25s;
 }
 
+@media (max-width: 359px) {
+  .bar {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+
+  .bar span {
+    font-size: 30px;
+  }
+
+  .bar a,
+  .bar button {
+    padding-inline: 12px;
+    font-size: 16px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn.press:not([aria-disabled='true']):not(:active):hover {
     background: #006a72;
